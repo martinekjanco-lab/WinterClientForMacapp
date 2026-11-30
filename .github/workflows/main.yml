@@ -1,0 +1,68 @@
+name: Build Mac App
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        rid: [osx-arm64, osx-x64]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Find project (unzip if needed)
+        run: |
+          if [ -z "$(find . -name WinterClient.csproj -not -path './unz/*' | head -1)" ]; then
+            echo "No csproj found, looking for zip files..."
+            find . -name '*.zip' -not -path './.git/*' | while read z; do unzip -o -q "$z" -d unz || true; done
+          fi
+          PROJ=$(find . -name WinterClient.csproj | head -1)
+          if [ -z "$PROJ" ]; then echo "ERROR: WinterClient.csproj not found. Repo files:"; find . -not -path './.git/*' | head -50; exit 1; fi
+          echo "PROJ=$PROJ" >> $GITHUB_ENV
+          echo "Using $PROJ"
+
+      - name: Publish
+        run: dotnet publish "$PROJ" -c Release -r ${{ matrix.rid }} --self-contained true -p:DebugType=none -o out
+
+      - name: Make .app bundle
+        run: |
+          APP="WinterClient.app"
+          mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+          cp -R out/* "$APP/Contents/MacOS/"
+          chmod +x "$APP/Contents/MacOS/WinterClient"
+          cat > "$APP/Contents/Info.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>Winter Client</string>
+            <key>CFBundleDisplayName</key><string>Winter Client</string>
+            <key>CFBundleIdentifier</key><string>com.winter.client</string>
+            <key>CFBundleExecutable</key><string>WinterClient</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleVersion</key><string>1.0</string>
+            <key>CFBundleShortVersionString</key><string>1.0</string>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          codesign --force --deep --sign - "$APP"
+          ditto -c -k --keepParent "$APP" "WinterClient-${{ matrix.rid }}.zip"
+
+      - name: Upload app
+        uses: actions/upload-artifact@v4
+        with:
+          name: WinterClient-mac-${{ matrix.rid }}
+          path: WinterClient-${{ matrix.rid }}.zip
+          if-no-files-found: error
