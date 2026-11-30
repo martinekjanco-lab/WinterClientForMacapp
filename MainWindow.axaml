@@ -1,0 +1,67 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="WinterClient.MainWindow"
+        Title="Winter Client" Width="980" Height="580" CanResize="False"
+        WindowStartupLocation="CenterScreen" Background="#0B1626">
+  <Grid ColumnDefinitions="280,*">
+    <Border Background="#0F2037" Padding="20">
+      <StackPanel>
+        <TextBlock Text="Account" Foreground="#9FBFE0" Margin="0,0,0,6"/>
+        <TextBlock x:Name="AccText" Text="Not signed in" Foreground="#CFE6FF" FontSize="15" Margin="0,0,0,8"/>
+        <Button x:Name="LoginBtn" Content="Sign in with Microsoft" Height="34" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="Login_Click"/>
+        <TextBlock Text="A Microsoft account that owns Minecraft Java is required." Foreground="#6F8DB0" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0"/>
+        <TextBlock Text="Version" Foreground="#9FBFE0" Margin="0,22,0,6"/>
+        <ComboBox x:Name="VersionBox" Height="32" FontSize="15" HorizontalAlignment="Stretch"/>
+        <TextBlock x:Name="RamText" Text="4 GB memory" Foreground="#9FBFE0" Margin="0,22,0,6"/>
+        <Slider x:Name="RamSlider" Minimum="2" Maximum="12" Value="4" TickFrequency="1" IsSnapToTickEnabled="True"/>
+      </StackPanel>
+    </Border>
+
+    <Grid Grid.Column="1">
+      <Grid.Background>
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Color="#17345A" Offset="0"/>
+          <GradientStop Color="#0B1626" Offset="1"/>
+        </LinearGradientBrush>
+      </Grid.Background>
+      <Canvas x:Name="Snow" IsHitTestVisible="False" ClipToBounds="True"/>
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+        <TextBlock Text="❄" FontSize="64" Foreground="#9AD5FF" HorizontalAlignment="Center"/>
+        <TextBlock Text="WINTER CLIENT" FontSize="44" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
+        <TextBlock Text="Optimized Minecraft, ready to play." FontSize="15" Foreground="#9FBFE0" HorizontalAlignment="Center" Margin="0,4,0,28"/>
+        <TextBlock x:Name="StatusText" Text="Starting..." FontSize="13" Foreground="#CFE6FF" TextWrapping="Wrap" MaxWidth="440" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+        <ProgressBar x:Name="Bar" Width="320" Height="6" Maximum="100" Value="0" Foreground="#6FC3FF" Background="#1A2E4A" Margin="0,0,0,24"/>
+        <Border x:Name="PlayBtn" Width="240" Height="54" CornerRadius="27" Background="#4DB2FF" Cursor="Hand"
+                PointerReleased="Play_Click" PointerEntered="PlayBtn_Enter" PointerExited="PlayBtn_Leave">
+          <TextBlock x:Name="PlayText" Text="PLAY" FontSize="20" FontWeight="Bold" Foreground="#06203A"
+                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+      </StackPanel>
+      <TextBlock Text="Admin" Foreground="#6F8DB0" FontSize="12" Cursor="Hand"
+                 HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,16,12"
+                 PointerReleased="AdminOpen_Click"/>
+    </Grid>
+
+    <Grid x:Name="AdminPanel" Grid.ColumnSpan="2" Background="#CC050B14" IsVisible="False">
+      <Border Width="380" Padding="24" Background="#0F2037" CornerRadius="14" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <StackPanel>
+          <TextBlock Text="Admin" FontSize="22" FontWeight="Bold" Foreground="White" Margin="0,0,0,14"/>
+          <StackPanel x:Name="AdminLogin">
+            <TextBlock Text="Enter the admin code" Foreground="#9FBFE0" Margin="0,0,0,6"/>
+            <TextBox x:Name="CodeBox" PasswordChar="●" Height="32" FontSize="15" VerticalContentAlignment="Center"/>
+            <TextBlock x:Name="CodeError" Foreground="#FF8A80" FontSize="12" Margin="0,6,0,0"/>
+            <Button Content="Unlock" Height="34" Margin="0,12,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="AdminUnlock_Click"/>
+          </StackPanel>
+          <StackPanel x:Name="AdminTools" IsVisible="False">
+            <TextBlock x:Name="ModText" Foreground="#CFE6FF" TextWrapping="Wrap" Margin="0,0,0,12"/>
+            <TextBlock Text="GitHub token (needed to publish)" Foreground="#9FBFE0" FontSize="12" Margin="0,0,0,4"/>
+                            <TextBox x:Name="TokenBox" PasswordChar="●" Height="32" Margin="0,0,0,8" VerticalContentAlignment="Center"/>
+                            <Button Content="Add mod for everyone (.jar)" Height="34" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="ChooseMod_Click"/>
+            <Button Content="Remove all mods" Height="34" Margin="0,8,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="RemoveMod_Click"/>
+          </StackPanel>
+          <Button Content="Close" Height="34" Margin="0,16,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Click="AdminClose_Click"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>
